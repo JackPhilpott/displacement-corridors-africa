@@ -1,0 +1,25 @@
+[project]
+name = "displacement-corridors-africa"
+version = "0.1.0"
+description = "Where do people go? Fifteen years of displacement across the Sahel, Lake Chad and Darfur, from open data"
+requires-python = ">=3.12"
+license = "MIT"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["notebooks/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# A notebook cell ends with the expression it displays; its printed lines may run long.
+"notebooks/*.py" = ["B018", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["corridors"]

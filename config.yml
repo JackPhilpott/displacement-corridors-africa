@@ -1,0 +1,81 @@
+# Open data sources. Each script in scripts/ downloads one source into data/raw/<source>/.
+# Every file's SHA-256 is pinned in data/manifest.csv on its first download; later downloads stop
+# if the file has changed (see data/README.md). Licences are listed in data/README.md.
+
+scope:
+  origins: [MLI, BFA, NER, NGA, TCD, CMR, SDN]
+  year_from: 2010
+  year_to: 2025
+
+sources:
+  unhcr:
+    # UNHCR Refugee Population Statistics Database (Refugee Data Finder) through its public API, no key.
+    # CC BY 4.0. Called with cf_type=ISO so the codes are ISO 3166-1 alpha-3 (UNHCR's own codes differ:
+    # Niger is NGR and Nigeria is NIG). Global origin x asylum so host totals and comparisons across
+    # every pair are possible; the scope is applied when the database is built.
+    files:
+      - file: unhcr/population_2010_2025.csv
+        api:
+          base: https://api.unhcr.org/population/v1/population/
+          params: {yearFrom: 2010, yearTo: 2025, coo_all: true, coa_all: true, cf_type: ISO}
+          limit: 10000
+        note: End-year stocks by origin and asylum country (refugees, asylum-seekers, IDPs, returnees, others).
+      - file: unhcr/solutions_2010_2025.csv
+        api:
+          base: https://api.unhcr.org/population/v1/solutions/
+          params: {yearFrom: 2010, yearTo: 2025, coo_all: true, coa_all: true, cf_type: ISO}
+          limit: 10000
+        note: Returned refugees, resettlement, naturalisation and returned IDPs during the year, by origin and asylum country.
+      - file: unhcr/idmc_2010_2025.csv
+        api:
+          base: https://api.unhcr.org/population/v1/idmc/
+          params: {yearFrom: 2010, yearTo: 2025, coo_all: true, cf_type: ISO}
+          limit: 10000
+        note: IDMC's conflict IDP stocks as republished by UNHCR. Used only to cross-check the IDMC files.
+
+  unhcr_hdx:
+    # The same UNHCR figures as published on HDX, one dataset per country of asylum (CC BY-IGO on HDX).
+    # Used only to check the API totals against an independently published copy.
+    files:
+      - {file: unhcr_hdx/residing_tcd.csv, hdx_dataset: unhcr-population-data-for-tcd, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Chad}
+      - {file: unhcr_hdx/residing_ner.csv, hdx_dataset: unhcr-population-data-for-ner, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Niger}
+      - {file: unhcr_hdx/residing_cmr.csv, hdx_dataset: unhcr-population-data-for-cmr, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Cameroon}
+      - {file: unhcr_hdx/residing_mrt.csv, hdx_dataset: unhcr-population-data-for-mrt, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Mauritania}
+      - {file: unhcr_hdx/residing_egy.csv, hdx_dataset: unhcr-population-data-for-egy, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Egypt}
+      - {file: unhcr_hdx/residing_ssd.csv, hdx_dataset: unhcr-population-data-for-ssd, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in South Sudan}
+      - {file: unhcr_hdx/residing_bfa.csv, hdx_dataset: unhcr-population-data-for-bfa, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Burkina Faso}
+      - {file: unhcr_hdx/residing_mli.csv, hdx_dataset: unhcr-population-data-for-mli, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Mali}
+      - {file: unhcr_hdx/residing_nga.csv, hdx_dataset: unhcr-population-data-for-nga, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Nigeria}
+      - {file: unhcr_hdx/residing_sdn.csv, hdx_dataset: unhcr-population-data-for-sdn, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Sudan}
+      - {file: unhcr_hdx/residing_civ.csv, hdx_dataset: unhcr-population-data-for-civ, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Côte d'Ivoire}
+      - {file: unhcr_hdx/residing_tgo.csv, hdx_dataset: unhcr-population-data-for-tgo, hdx_resource: End-year stock population figures for forcibly displaced and stateless persons residing in Togo}
+
+  idmc:
+    # IDMC Global Internal Displacement Database (GIDD), via HDX (no account). HDX labels the files
+    # CC BY-IGO; IDMC's API page licenses the data CC BY-NC-SA 3.0 IGO. The stricter terms are applied
+    # (docs/decisions.md, D7). Conflict figures are national by year; disaster figures are by event.
+    files:
+      - file: idmc/idmc_conflict_global.csv
+        hdx_dataset: idmc-internal-displacements-new-displacements-idps
+        hdx_resource: "Internal Displacements (New Displacements) – IDPs"
+      - file: idmc/idmc_disasters_global.csv
+        hdx_dataset: idmc-internal-displacements-new-displacements-associated-with-disasters
+        hdx_resource: Internal displacements (new displacements) associated with disasters
+  worldbank:
+    # World Bank World Development Indicators, total population (SP.POP.TOTL), bulk CSV. CC BY 4.0.
+    files:
+      - file: worldbank/API_SP.POP.TOTL.zip
+        url: https://api.worldbank.org/v2/en/indicator/SP.POP.TOTL?downloadformat=csv
+
+  ucdp:
+    # UCDP Georeferenced Event Dataset, global, version 26.1 (1989-2025). CC BY 4.0, citing
+    # Sundberg and Melander (2013) and Davies, Pettersson and Öberg (2026). Bulk file, no token.
+    files:
+      - file: ucdp/ged261-csv.zip
+        url: https://ucdp.uu.se/downloads/ged/ged261-csv.zip
+
+  boundaries:
+    # Natural Earth 1:50m Admin 0 countries, version 5.1.1. Public domain.
+    files:
+      - file: boundaries/ne_50m_admin_0_countries.zip
+        url: https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip
