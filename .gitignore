@@ -28,3 +28,6 @@ Desktop.ini
 # Notes for other local sessions (not part of the repo)
 handoff/
 _handoff/
+# The rendered case study (rebuild it with: quarto render case_study/index.qmd)
+case_study/index.html
+case_study/index_files/

@@ -20,6 +20,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.ruff.lint.per-file-ignores]
 # A notebook cell ends with the expression it displays; its printed lines may run long.
 "notebooks/*.py" = ["B018", "E501"]
+"scripts/build_visual_data.py" = ["E501"]  # captions and SQL read better on one line
 
 [tool.ruff.lint.isort]
 known-first-party = ["corridors"]

@@ -30,7 +30,11 @@ modified" date; for API extracts the number of pages and rows).
 | `download_ucdp.py` | `ucdp/ged261-csv.zip` | Uppsala Conflict Data Program, [Georeferenced Event Dataset 26.1](https://ucdp.uu.se/downloads/) | CC BY 4.0, citing Sundberg and Melander (2013) and Davies, Pettersson and Öberg (2026) |
 | `download_boundaries.py` | `boundaries/ne_50m_admin_0_countries.zip` | [Natural Earth](https://www.naturalearthdata.com/) 1:50m Admin 0 countries | Public domain |
 
-## The one hand-made input
+## The two hand-made inputs
+
+[`timeline_events.csv`](timeline_events.csv) holds the eight dated events on the case-study page's
+timeline, each with its source title and URL (UN News, OCHA, UNHCR, a UN Secretary-General report).
+They are context beside the charts, never a cause.
 
 [`grid2026_headline_figures.csv`](grid2026_headline_figures.csv) transcribes the headline figures printed
 in IDMC's Global Report on Internal Displacement 2026 (the PDF above) for the seven countries: new

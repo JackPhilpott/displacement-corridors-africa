@@ -112,3 +112,48 @@ origin in the Sahel group and a host in the Lake Chad group, so no person is cou
 **B11. Hosting load is computed both ways:** everyone a country hosts (all origins) and the part from the
 seven origins. The world ranking uses all origins, because that is the load the host carries; the
 region's story uses the seven-origin part, which is what the arcs show.
+
+**B12. Arc measure confirmed (20 Dec 2026).** Jack confirmed B2: refugees plus asylum-seekers is the
+measure on every arc and chart, labelled "refugees and asylum-seekers" wherever a number appears;
+refugees alone stays as a second column in the tables.
+
+**B13. IDMC licence, final.** No email to IDMC. The data stays under CC BY-NC-SA 3.0 IGO (the stricter
+reading, B3), and every chart or table that uses it carries that licence line in its caption or notes.
+The JSON files behind those charts (`case_study/data/`) are IDMC-derived where they say so.
+
+**B14. UNHCR terms of use, confirmed from the terms page.** The Refugee Population Statistics Database
+is CC BY 4.0 "except where otherwise provided". The credit is "UNHCR Refugee Population Statistics
+Database"; wherever a dataset is linked, the Terms of Use URL (https://www.unhcr.org/terms-use-datasets)
+is given beside it. Third-party datasets are excluded from that licence: UNHCR's `idmc` endpoint is
+IDMC's data under IDMC's terms, and is used here only for the consistency check in B4.
+
+**B15. The UNHCR check, closed as far as a script can take it.** The HDX copies are accepted as the
+second channel and labelled a consistency check (B4). A check against a printed source was tried: UNHCR's
+Global Trends 2025 report PDF, four URL forms on unhcr.org, all answered HTTP 403 on 20 December 2026,
+as unhcr.org does for every script. So two figures go to Jack to read by hand on the Refugee Data
+Finder: Sudanese refugees in Chad at the end of 2023 (923,323) and of 2025 (1,330,950).
+
+**B16. One statistical layer.** Rank correlations (Spearman) between a country-year's change in people
+abroad and, in turn, its new conflict displacements, its new disaster displacements and its UCDP
+best-estimate deaths, over the seven origins and 2011 to 2025. Each comes with a 95% percentile
+bootstrap interval from 2,000 resamples of the country-years (`src/corridors/stats.py`), and every
+label says "association". No model, no lag search, no cause.
+
+**B17. deck.gl from a CDN, pinned.** The hero's arcs use deck.gl 9.4.2 (MIT). Its single-file build is
+2,091,585 bytes: under the repo's 2 MiB limit by 5 KB, and a two-megabyte minified file is not something
+a small repo should carry. The page loads it from jsDelivr at a fixed version with a Subresource
+Integrity hash (so a changed file is refused), and no basemap tiles: the country outlines come from
+the Natural Earth file (B5) as GeoJSON. If the script does not load, the page says so and the table view
+of the same numbers stands in.
+
+**B18. House style and closeread.** `case_study/style/` holds verbatim copies of the site's `jp-viz.css`,
+`jp-viz.js`, `theme.scss` and `theme-dark.scss` at the site's commit `48226ce` (20 December 2026;
+`SOURCE.md` there). The scroll layout is closeread 1.0.1 (MIT), copied from Project A's case study, so
+the page renders with Quarto alone and can move to the site unchanged.
+
+**B19. What the hero shows.** Sudan only, 2022 to 2025, hosts with at least 1,000 Sudanese refugees and
+asylum-seekers in any of those years. Each arc's width follows the year-end stock; the host's circle is
+that stock per 1,000 of the host's residents (World Bank, same year). The play button moves between
+year-end stocks, and the caption says that the arcs are where people were living at each year's end,
+never a route or a flow. Hover and the table give origin, host, year, people, change from the year
+before and the source. The timeline below is context, dated and sourced, never a cause.

@@ -1,6 +1,6 @@
 # Where do people go? Displacement across the Sahel, Lake Chad and Darfur
 
-*Work in progress (day 1 and 2: data and findings only). Local and private.*
+*Work in progress (days 1 to 4: data, findings and the case-study page). Local and private.*
 
 A data story about fifteen years of displacement out of Mali, Burkina Faso, Niger, Nigeria, Chad,
 Cameroon and Sudan, built from open data: UNHCR's year-end refugee statistics, IDMC's internal
@@ -18,7 +18,15 @@ python scripts/download_all.py                       # about 50 MB into data/raw
 python scripts/build_duckdb.py                       # data/corridors.duckdb and data/interim/countries.parquet
 python scripts/check_totals.py                       # docs/checks.md
 pytest -q && ruff check .
+python scripts/build_visual_data.py                  # case_study/data/*.json
+quarto render case_study/index.qmd                   # the scroll story, case_study/index.html
 ```
+
+The case study (`case_study/`) is a [closeread](https://github.com/qmd-lab/closeread) page in the house
+chart style: deck.gl arcs of where people from Sudan were living at each year's end, paired bars of
+displacement inside against the change abroad, small multiples for Burkina Faso, a Lake Chad line
+chart, one rank correlation with a bootstrap interval, and a sourced timeline. Every chart carries its
+source and licence and has a table as its text alternative.
 
 See [docs/findings_day2.md](docs/findings_day2.md) for what the data says (hypotheses H1 to H6 tested in
 [notebooks/day2_hypotheses.ipynb](notebooks/day2_hypotheses.ipynb)), [docs/checks.md](docs/checks.md) for
