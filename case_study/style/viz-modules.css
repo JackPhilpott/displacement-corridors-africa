@@ -156,3 +156,26 @@
 @media (prefers-reduced-motion: reduce) {
   .jpv * { transition: none !important; }
 }
+
+/* the unit chart (what the arcs hide): dots absolutely placed and moved with transforms */
+.jpv .units { position: relative; margin: 0.6rem 0 0.4rem; --s: 8px; }
+.jpv .udot { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 50%; background: var(--viz-ink-2); will-change: transform; }
+.jpv .udot.in.disaster { background: var(--viz-cat-5); }
+.jpv .udot.in.conflict { background: var(--viz-highlight); }
+.jpv .udot.out { background: var(--viz-cat-1); }
+.jpv .udot.out.part { background: transparent; box-shadow: inset 0 0 0 1.5px var(--viz-cat-1); }
+.jpv .udot.key { position: static; display: inline-block; width: 9px; height: 9px; vertical-align: middle; }
+.jpv .ulabel { position: absolute; left: 0; top: 0; font-size: 0.82rem; line-height: 1.2; color: var(--viz-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jpv .ulabel b { color: var(--viz-ink); font-weight: 650; }
+.jpv .ulabel.who { font-size: 0.95rem; }
+.jpv .ulabel.who small { display: block; font-family: var(--viz-font-mono); font-size: 0.7rem; letter-spacing: 0.04em; }
+.jpv .udiv { position: absolute; left: 0; top: 0; width: 0; border-left: 1.5px dashed var(--viz-axis); }
+.jpv .altwrap[hidden], .jpv .units[hidden], .jpv .legendrow[hidden] { display: none; }
+@container (max-width: 560px) {
+  .jpv .ulabel.who small { display: inline; margin-left: 0.4rem; }
+}
+
+/* the hero's corner note for hosts beyond the frame, and the featured key */
+.jpv .beyond { position: absolute; left: 0.7rem; bottom: 0.6rem; max-width: 60%; font-size: 0.8rem; line-height: 1.3; color: var(--viz-ink-2); background: color-mix(in srgb, var(--viz-surface) 85%, transparent); padding: 0.2rem 0.45rem; border-radius: 3px; pointer-events: none; }
+.jpv .beyond:empty { display: none; }
+.jpv .key-arc.featured { background: var(--viz-highlight); height: 4px; }

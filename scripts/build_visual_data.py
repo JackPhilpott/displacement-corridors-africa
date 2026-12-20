@@ -132,6 +132,23 @@ def arcs(con, pts) -> dict:
         "select year, sum(refugees_and_asylum_seekers) v from arcs where coo_iso = ? and year between ? and ? group by year order by year",
         [HERO_ORIGIN, y0 - 1, y1],
     ).df()
+    # Sudan's share of the seven origins' rise in people abroad, 2010 to 2025 (the spoiler's number)
+    rise = (
+        con.execute(
+            """
+        select coo_iso, year, sum(refugees_and_asylum_seekers) v from arcs
+        where year in (2010, ?) and coa_iso not in ('UNK', 'XXA') group by 1, 2
+        """,
+            [y1],
+        )
+        .df()
+        .pivot(index="coo_iso", columns="year", values="v")
+    )
+    share = {
+        "origin_rise": num(rise.loc[HERO_ORIGIN, y1] - rise.loc[HERO_ORIGIN, 2010]),
+        "all_origins_rise": num(rise[y1].sum() - rise[2010].sum()),
+    }
+    share["share"] = round(share["origin_rise"] / share["all_origins_rise"], 3)
     hosts = {iso: pts[iso] for iso in sorted(keep) if iso in pts}
     hosts["TCD"]["featured"] = True
     return {
@@ -146,6 +163,7 @@ def arcs(con, pts) -> dict:
             },
         },
         "hosts": hosts,
+        "share_of_rise_2010": share,
         "totals": {int(r.year): num(r.v) for r in totals.itertuples()},
         "rows": rows,
     }
@@ -206,9 +224,17 @@ def hidden(con) -> dict:
         from internal_vs_abroad where year between 2010 and 2025 and abroad > 0 group by iso3
         """
     ).df()
+    floods = [out[iso]["rows"] for iso in ("NER", "TCD", "NGA")]
+    inside = sum(r["disaster_new"] for rows in floods for r in rows if r["year"] == 2024)
+    abroad = sum(r["abroad_change"] for rows in floods for r in rows if r["year"] == 2024)
     return {
         "meta": {
             "what": "New internal displacements in a year (IDMC) beside the change in the country's people abroad (UNHCR) over the same year.",
+            "floods_2024": {
+                "inside": inside,
+                "abroad_change": abroad,
+                "inside_per_one_abroad": round(inside / abroad, 1),
+            },
             "sources": {"idmc": IDMC, "unhcr": UNHCR},
             "idmc_derived": True,
             "quirks": {

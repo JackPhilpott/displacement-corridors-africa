@@ -4,7 +4,8 @@ Written by `scripts/check_totals.py` from the files pinned in `data/manifest.csv
 websites refuse automated fetches, so each check uses the same figures as published through a
 second channel (decision B4 in `decisions.md`). Each pair comes from one database, so a match shows
 that the download is consistent with what the publisher distributes, not agreement between
-independent sources. Jack is asked to spot-check a few figures by hand on the websites.
+independent sources. Two checks reach figures the publishers chose to print: IDMC's GRID 2026
+headlines and UNHCR's Global Trends 2025 and Global Report 2025.
 
 **Latest UNHCR year with data: 2025.** The project uses 2010 to 2025 (decision D5).
 
@@ -22,6 +23,31 @@ Asylum countries checked: TCD, NER, CMR, MRT, EGY, SSD, BFA, MLI, NGA, SDN, CIV,
 
 - Country-years or rows compared: 191; matching: 191; mismatching: 0 (including rows with a non-zero value on one side only).
 - Rows only in the first source: 0; only in the second: 0 (all-zero rows that one product drops are not counted as mismatches).
+
+## UNHCR: API extract against figures printed by UNHCR
+
+unhcr.org refuses scripts, so the figures in `data/unhcr_printed_figures.csv` were read by hand
+from UNHCR's Global Trends 2025 web page and the Global Report 2025 Sudan situation overview (URLs
+and quotes in the file) and are compared at the printed precision. Sudanese refugees worldwide
+exclude the non-country origin codes; the situation set is UNHCR's seven neighbouring hosts.
+
+### UNHCR API extract against figures printed by UNHCR
+
+- Country-years or rows compared: 6; matching: 6; mismatching: 0 (including rows with a non-zero value on one side only).
+- Rows only in the first source: 0; only in the second: 0 (all-zero rows that one product drops are not counted as mismatches).
+- Compared at the precision of each printed figure (see `round_like`); the percentage to whole points.
+- Situation countries: EGY, ETH, LBY, SSD, TCD, UGA, CAF; the report's set may differ.
+
+All figures compared:
+
+| measure                            | year   | our_value   | our_rounded   | printed   | source                                             |
+|:-----------------------------------|:-------|:------------|:--------------|:----------|:---------------------------------------------------|
+| sudanese_refugees_world            | 2025   | 2,820,737   | 2800000       | 2800000   | UNHCR Global Trends 2025 (web page, 11 June 2026)  |
+| sudanese_refugees_world_change_pct | 2025   | 34.7        | 35            | 35        | UNHCR Global Trends 2025 (web page, 11 June 2026)  |
+| sudan_idps_idmc                    | 2025   | 9,116,896   | 9100000       | 9100000   | UNHCR Global Trends 2025 (web page, 11 June 2026)  |
+| sudan_situation_refugees           | 2025   | 2,722,816   | 2700000       | 2700000   | UNHCR Global Report 2025, Sudan situation overview |
+| sudan_situation_asylum_seekers     | 2025   | 888,353     | 888000        | 888000    | UNHCR Global Report 2025, Sudan situation overview |
+| sudan_situation_returned_refugees  | 2025   | 651,456     | 651000        | 651000    | UNHCR Global Report 2025, Sudan situation overview |
 
 ## IDMC: HDX files against the headline figures printed in the GRID 2026 report
 

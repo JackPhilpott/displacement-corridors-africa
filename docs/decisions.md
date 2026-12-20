@@ -157,3 +157,33 @@ that stock per 1,000 of the host's residents (World Bank, same year). The play b
 year-end stocks, and the caption says that the arcs are where people were living at each year's end,
 never a route or a flow. Hover and the table give origin, host, year, people, change from the year
 before and the source. The timeline below is context, dated and sourced, never a cause.
+
+**B20. The spoiler's share (20 Dec 2026, revisions).** The first draft said Sudan accounts for 56% of the
+rise since 2010; that figure was Sudan's 2022-2025 increase over the whole period's rise. The page now
+uses Sudan's own 2010-2025 share, 3,350,070 of the seven origins' 5,059,031 (66%, computed in
+`scripts/build_visual_data.py` and written to `arcs.json`), and says "two thirds ... nearly all of it
+since 2022". The floods sentence now holds for all three countries: the number abroad rose by 82,227
+in all against 3,741,764 displacements inside, one for every 45.5, also computed in the script.
+
+**B21. A printed UNHCR check.** Jack's chat read UNHCR's Global Trends 2025 page and the Global Report
+2025 Sudan situation overview; the figures are transcribed with URLs and quotes in
+`data/unhcr_printed_figures.csv` and compared at the printed precision (`unhcr_printed_check`). All six
+agree: Sudanese refugees worldwide 2,820,737 against "2.8 million", the 2024 to 2025 change 34.7%
+against "35 per cent", IDMC's 9,116,896 against "9.1 million", and in UNHCR's seven situation countries
+2,722,816 refugees, 888,353 asylum-seekers and 651,456 returns against 2.7 million, 888,000 and 651,000.
+Jack's two-figure hand check on the Refugee Data Finder is therefore optional.
+
+**B22. The hero, second pass.** The frame is fixed to Africa, the Middle East and southern Europe (fitted
+to lon -20 to 62, lat -36 to 48). Hosts beyond it are drawn as stubs from Sudan to the frame's edge and
+summed in one note ("beyond the frame: N countries, M people"), so no arc leaves the frame unexplained.
+Chad's arc is drawn last, thicker and in full orange; every other arc is muted and brightens on hover;
+the host circles are outlines drawn beneath the arcs; only Sudan, Chad and the four largest other hosts
+of the year are labelled, the rest on hover and in the table.
+
+**B23. Steps 1 and 2 as a unit chart.** Each dot is 20,000 people: those displaced inside a country in
+the year sit in one block, those who were counted abroad at the year's end past a dashed border. Moving
+from the 2024 floods to Sudan's 2023 re-deals the dots with a FLIP animation through the Web Animations
+API (the site's GLEAM page's approach, no chart library), off under `prefers-reduced-motion`. The paired
+bars and the table stay behind the Table button as the text alternative, with a hidden summary sentence
+for screen readers. Chosen over the bars after screenshots of both: the Sudan block beside the floods'
+rows shows the scale at a glance, and the lone dots abroad say "one for every 45" without a number.

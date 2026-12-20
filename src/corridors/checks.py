@@ -24,6 +24,7 @@ from corridors.load import (
     read_idmc_disasters,
     read_unhcr_idmc,
     read_unhcr_population,
+    read_unhcr_solutions,
 )
 
 CHECKS_MD = ROOT / "docs" / "checks.md"
@@ -140,6 +141,63 @@ def grid_check(
     return c, df
 
 
+SITUATION_HOSTS = ["EGY", "ETH", "LBY", "SSD", "TCD", "UGA", "CAF"]  # UNHCR's Sudan situation countries
+
+
+def unhcr_printed_check(
+    raw: Path = RAW, headlines: Path = ROOT / "data" / "unhcr_printed_figures.csv"
+) -> Comparison:
+    """The UNHCR API extract against figures UNHCR printed in Global Trends 2025 and the Global Report
+    2025 Sudan situation overview, at the printed precision. unhcr.org refuses scripts, so the figures
+    were read by Jack's chat and transcribed into data/unhcr_printed_figures.csv with their URLs and
+    quotes (decision B15). The situation set is UNHCR's seven neighbouring host countries."""
+    pop = read_unhcr_population(raw / FILES["unhcr_population"])
+    sol = read_unhcr_solutions(raw / FILES["unhcr_solutions"])
+    sdn = pop[(pop.coo_iso == "SDN") & ~pop.coa_iso.isin(["UNK", "XXA"])]
+    world = sdn.groupby("year")["refugees"].sum()
+    situation = sdn[sdn.coa_iso.isin(SITUATION_HOSTS)].groupby("year")[["refugees", "asylum_seekers"]].sum()
+    returns = sol[sol.coo_iso == "SDN"].groupby("year")["returned_refugees"].sum()
+    head = read_headlines(headlines)
+    rows = []
+    for r in head.itertuples(index=False):
+        y = int(r.year)
+        if r.measure == "sudanese_refugees_world":
+            value = float(world.get(y, float("nan")))
+        elif r.measure == "sudanese_refugees_world_change_pct":
+            value = 100 * (world.get(y, float("nan")) / world.get(y - 1, float("nan")) - 1)
+        elif r.measure == "sudan_idps_idmc":
+            conflict = read_idmc_conflict(raw / FILES["idmc_conflict"])
+            v = conflict.loc[(conflict.iso3 == "SDN") & (conflict.year == y), "total_displacement"]
+            value = float(v.iloc[0]) if len(v) else float("nan")
+        elif r.measure == "sudan_situation_refugees":
+            value = float(situation.loc[y, "refugees"]) if y in situation.index else float("nan")
+        elif r.measure == "sudan_situation_asylum_seekers":
+            value = float(situation.loc[y, "asylum_seekers"]) if y in situation.index else float("nan")
+        elif r.measure == "sudan_situation_returned_refugees":
+            value = float(returns.get(y, float("nan")))
+        else:
+            raise ValueError(r.measure)
+        rows.append(
+            {
+                "measure": r.measure,
+                "year": y,
+                "our_value": f"{value:,.1f}" if r.measure.endswith("_pct") else f"{value:,.0f}",
+                "our_rounded": round_like(value, r.headline) if value == value else None,
+                "printed": r.headline,
+                "source": r.source,
+            }
+        )
+    df = pd.DataFrame(rows)
+    mism = df[df["our_rounded"] != df["printed"]].reset_index(drop=True)
+    mism["_merge"] = "both"
+    c = Comparison("UNHCR API extract against figures printed by UNHCR", ["measure", "year"], len(df), mism)
+    c.notes.append(
+        "Compared at the precision of each printed figure (see `round_like`); the percentage to whole points."
+    )
+    c.notes.append(f"Situation countries: {', '.join(SITUATION_HOSTS)}; the report's set may differ.")
+    return c, df
+
+
 def read_hdx_residing(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path).rename(columns=HDX_RENAME)
     df["coo_iso"] = df["coo_iso"].replace(HDX_CODE_FIX)
@@ -205,6 +263,7 @@ def run(out: Path = CHECKS_MD) -> list[Comparison]:
     rows, totals = unhcr_checks()
     scope, world = idmc_checks()
     grid, grid_table = grid_check()
+    printed, printed_table = unhcr_printed_check()
     api = read_unhcr_population(RAW / FILES["unhcr_population"])
     latest = int(api.loc[api["refugees"] > 0, "year"].max())
     text = [
@@ -214,7 +273,8 @@ def run(out: Path = CHECKS_MD) -> list[Comparison]:
         "websites refuse automated fetches, so each check uses the same figures as published through a",
         "second channel (decision B4 in `decisions.md`). Each pair comes from one database, so a match shows",
         "that the download is consistent with what the publisher distributes, not agreement between",
-        "independent sources. Jack is asked to spot-check a few figures by hand on the websites.",
+        "independent sources. Two checks reach figures the publishers chose to print: IDMC's GRID 2026",
+        "headlines and UNHCR's Global Trends 2025 and Global Report 2025.",
         "",
         f"**Latest UNHCR year with data: {latest}.** The project uses 2010 to {latest} (decision D5).",
         "",
@@ -224,6 +284,18 @@ def run(out: Path = CHECKS_MD) -> list[Comparison]:
         "",
         to_markdown(rows),
         to_markdown(totals),
+        "## UNHCR: API extract against figures printed by UNHCR",
+        "",
+        "unhcr.org refuses scripts, so the figures in `data/unhcr_printed_figures.csv` were read by hand",
+        "from UNHCR's Global Trends 2025 web page and the Global Report 2025 Sudan situation overview (URLs",
+        "and quotes in the file) and are compared at the printed precision. Sudanese refugees worldwide",
+        "exclude the non-country origin codes; the situation set is UNHCR's seven neighbouring hosts.",
+        "",
+        to_markdown(printed),
+        "All figures compared:",
+        "",
+        printed_table.to_markdown(index=False, disable_numparse=True),
+        "",
         "## IDMC: HDX files against the headline figures printed in the GRID 2026 report",
         "",
         "The report PDF is pinned in the manifest; `data/grid2026_headline_figures.csv` transcribes its",
@@ -241,4 +313,4 @@ def run(out: Path = CHECKS_MD) -> list[Comparison]:
         to_markdown(world),
     ]
     out.write_text("\n".join(text), encoding="utf-8", newline="\n")
-    return [rows, totals, grid, scope, world]
+    return [rows, totals, printed, grid, scope, world]

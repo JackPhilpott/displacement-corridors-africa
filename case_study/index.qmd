@@ -37,7 +37,7 @@ cr-style:
 ---
 
 ```{=html}
-<p class="spoiler"><strong>Short answer:</strong> one war. Sudan accounts for 56% of the rise since 2010 in people abroad from these seven countries. The 2024 floods displaced 3.7 million people inside Niger, Chad and Nigeria and barely moved the numbers abroad.</p>
+<p class="spoiler"><strong>Short answer:</strong> one war. Sudan accounts for two thirds of the rise since 2010 in people abroad from these seven countries, nearly all of it since 2022. The 2024 floods displaced 3.7 million people inside Niger, Chad and Nigeria and barely moved the numbers abroad.</p>
 
 <figure class="cs-hero" id="hero">
   <div id="hero-arcs"></div>
@@ -80,7 +80,7 @@ cr-style:
 ::::{.progress-block}
 
 :::{focus-on="cr-hidden" .story-step mode="floods"}
-**What the arcs hide.** In 2024, floods displaced 3.7 million people inside Niger, Chad and Nigeria. Their nationals abroad changed by a few thousand.
+**What the arcs hide.** In 2024, floods displaced 3.7 million people inside Niger, Chad and Nigeria. The number abroad rose by about 82,000 in all: about one more person abroad for every 45 displaced at home.
 :::
 
 :::{focus-on="cr-hidden" .story-step mode="sudan"}

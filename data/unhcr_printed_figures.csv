@@ -1,0 +1,7 @@
+measure,year,headline,source,url,quote
+sudanese_refugees_world,2025,2800000,"UNHCR Global Trends 2025 (web page, 11 June 2026)",https://www.unhcr.org/global-trends,"""the number of refugees from Sudan grew to 2.8 million by the end of 2025"""
+sudanese_refugees_world_change_pct,2025,35,"UNHCR Global Trends 2025 (web page, 11 June 2026)",https://www.unhcr.org/global-trends,"""an increase of 35 per cent from the previous year"""
+sudan_idps_idmc,2025,9100000,"UNHCR Global Trends 2025 (web page, 11 June 2026)",https://www.unhcr.org/global-trends,"""Sudan remains the largest internal displacement crisis globally with 9.1 million people displaced within the country at the end of 2025"""
+sudan_situation_refugees,2025,2700000,"UNHCR Global Report 2025, Sudan situation overview",https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-sudan.pdf,"year-end 2025: 2.7 million refugees (Sudanese, in the neighbouring countries of the Sudan situation)"
+sudan_situation_asylum_seekers,2025,888000,"UNHCR Global Report 2025, Sudan situation overview",https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-sudan.pdf,"year-end 2025: 888,000 asylum-seekers"
+sudan_situation_returned_refugees,2025,651000,"UNHCR Global Report 2025, Sudan situation overview",https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-sudan.pdf,"651,000 returned refugees"

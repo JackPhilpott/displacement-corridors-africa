@@ -104,7 +104,9 @@ export function table(caption, head, rows) {
     th.scope = "col";
     tr.append(th);
   }
-  t.append(el("thead")).append(tr);
+  const thead = el("thead");
+  thead.append(tr);
+  t.append(thead);
   const body = el("tbody");
   for (const r of rows) {
     const row = el("tr");

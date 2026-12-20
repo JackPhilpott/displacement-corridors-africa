@@ -1,8 +1,10 @@
 // What the arcs hide: new internal displacements in a year (IDMC) beside the change in the
-// country's people abroad over the same year (UNHCR). Two modes: the 2024 floods in Niger, Chad
-// and Nigeria; then Sudan's 2023 war year added on the same scale. Decisions B13 (licence line),
-// D7 (association only).
-import { V, el, html, button, num, signed, dec, load, idmcLine, unhcrLine, source, table, tableToggle } from "./common.js";
+// country's people abroad (UNHCR) over the same year. Two modes: the 2024 floods in Niger, Chad
+// and Nigeria; then Sudan's 2023 war year added on the same scale. Shown as a unit chart (one dot
+// per 20,000 people, re-dealt between modes); the paired bars and the table are the text
+// alternative, behind the Table button. Decisions B13 (licence line), D7 (association only).
+import { V, el, html, button, num, signed, dec, load, idmcLine, unhcrLine, source, table, params } from "./common.js";
+import { createUnits, UNIT } from "./units.js";
 
 const MODES = {
   floods: { picks: [["NER", 2024, "disaster_new"], ["TCD", 2024, "disaster_new"], ["NGA", 2024, "disaster_new"]], title: "The 2024 floods" },
@@ -12,12 +14,15 @@ const MODES = {
   },
 };
 const WHAT = { disaster_new: "new disaster displacements inside", conflict_new: "new conflict displacements inside" };
+const SHORT = { disaster_new: "displaced inside by floods", conflict_new: "displaced inside by conflict" };
 const COLOR = { disaster_new: V.cat[4], conflict_new: V.highlight };
+const CLS = { disaster_new: "disaster", conflict_new: "conflict" };
 
 export async function mountHidden(root, opts = {}) {
-  const o = { base: "./", mode: "floods", controls: true, ...opts };
+  const o = { base: "./", mode: "floods", controls: true, view: params.get("view") === "bars" ? "bars" : "units", ...opts };
   const D = await load(`${o.base}data/hidden.json`);
   let mode = o.mode;
+  let view = o.view;
   root.classList.add("jpv", "viz-hidden");
   const controls = el("div", "controls");
   const btns = {};
@@ -28,69 +33,67 @@ export async function mountHidden(root, opts = {}) {
       controls.append(btns[k]);
     }
   }
+  const tableBtn = button("Table", view === "bars");
+  controls.append(tableBtn);
   root.append(controls);
   const stat = el("p", "stat");
+  root.append(stat);
+
+  // the unit chart
+  const unitsHost = el("div");
+  root.append(unitsHost);
+  const units = createUnits(unitsHost, { unit: UNIT });
+  const unitKey = html(
+    "div",
+    "legendrow",
+    `<span class="viz-key">each dot ${num(UNIT)} people</span>` +
+      `<span class="viz-key"><i class="udot in disaster key"></i> stayed inside, floods (IDMC)</span>` +
+      `<span class="viz-key"><i class="udot in conflict key"></i> stayed inside, conflict (IDMC)</span>` +
+      `<span class="viz-key"><i class="udot out key"></i> one more person abroad at the year's end (UNHCR)</span>`
+  );
+  root.append(unitKey);
+
+  // the bars: the text alternative, with the table
+  const alt = el("div", "altwrap");
   const pairs = el("div", "pairs");
   pairs.setAttribute("role", "img");
-  root.append(stat, pairs);
-  const legend = html(
+  alt.append(pairs);
+  const barKey = html(
     "div",
     "legendrow",
     `<span class="viz-key"><span class="key-box" style="background:${V.cat[4]}"></span> new disaster displacements inside (IDMC)</span>` +
       `<span class="viz-key"><span class="key-box" style="background:${V.highlight}"></span> new conflict displacements inside (IDMC)</span>` +
       `<span class="viz-key"><span class="key-box" style="background:${V.cat[0]}"></span> change in people abroad over the year (UNHCR)</span>`
   );
-  root.append(legend);
+  alt.append(barKey);
+  const tableWrap = el("div", "tablewrap");
+  alt.append(tableWrap);
+  root.append(alt);
+  const summary = el("p", "vh");
+  root.append(summary);
+
   const ratios = D.idps_per_person_abroad_median;
   const order = Object.entries(ratios).sort((a, b) => b[1] - a[1]);
   const chips = el("ul", "chips");
   chips.setAttribute("aria-label", "Internally displaced people for every one abroad, median of 2010 to 2025 (IDMC conflict stock over UNHCR stock abroad)");
-  for (const [iso, m] of order) {
-    const li = el("li", `chip${iso === "MLI" ? " hi" : ""}`, `${D.countries[iso].name} ${dec(m)}`);
-    chips.append(li);
-  }
+  for (const [iso, m] of order) chips.append(el("li", `chip${iso === "MLI" ? " hi" : ""}`, `${D.countries[iso].name} ${dec(m)}`));
   const chipLabel = el("p", "stat", "Inside for every one abroad, median 2010 to 2025: ");
   chipLabel.append(chips);
   root.append(chipLabel);
+  source(root, [idmcLine(D.meta.sources.idmc), unhcrLine(D.meta.sources.unhcr), "A description of two series side by side, not a cause."]);
 
   const picks = (k) =>
     MODES[k].picks.map(([iso, y, col]) => {
       const r = D.countries[iso].rows.find((x) => x.year === y);
-      return { iso, name: D.countries[iso].name, year: y, col, inside: r[col], abroad: r.abroad_change, abroadStock: r.abroad };
+      return { key: iso, iso, name: D.countries[iso].name, year: y, col, cls: CLS[col], inside: r[col], abroad: r.abroad_change, abroadStock: r.abroad, insideLabel: SHORT[col] };
     });
-  const tbl = tableToggle(root, controls, () =>
+  const buildTable = () =>
     table(
       "New internal displacements in the year (IDMC, CC BY-NC-SA 3.0 IGO) and the change in people abroad over the same year (UNHCR, refugees and asylum-seekers).",
       ["Country", { label: "Year" }, { label: "Measure" }, { label: "New displacements inside", n: true }, { label: "Change abroad", n: true }, { label: "Abroad at year end", n: true }],
       picks(mode).map((p) => [p.name, String(p.year), WHAT[p.col], num(p.inside), signed(p.abroad), num(p.abroadStock)])
-    )
-  );
-  source(root, [idmcLine(D.meta.sources.idmc), unhcrLine(D.meta.sources.unhcr), "A description of two series side by side, not a cause."]);
+    );
 
-  function render() {
-    const rows = picks(mode);
-    const max = Math.max(...rows.map((r) => Math.max(Math.abs(r.inside), Math.abs(r.abroad))));
-    pairs.replaceChildren();
-    for (const r of rows) {
-      const pair = el("div", "pair");
-      const who = html("div", "who", `${r.name}<small>${r.year}</small>`);
-      const bars = el("div", "bars");
-      bars.append(bar(WHAT[r.col], r.inside, max, COLOR[r.col], false), bar("change in people abroad", r.abroad, max, V.cat[0], true));
-      pair.append(who, bars);
-      pairs.append(pair);
-    }
-    const alt = rows.map((r) => `${r.name} ${r.year}: ${num(r.inside)} ${WHAT[r.col]}, ${signed(r.abroad)} abroad`).join("; ");
-    pairs.setAttribute("aria-label", `Paired bars. ${alt}.`);
-    const fl = rows.filter((r) => r.col === "disaster_new");
-    const inside = fl.reduce((a, r) => a + r.inside, 0);
-    const abroad = fl.reduce((a, r) => a + r.abroad, 0);
-    stat.innerHTML =
-      mode === "floods"
-        ? `2024: <b>${num(inside)}</b> new disaster displacements inside Niger, Chad and Nigeria; their people abroad changed by <b>${signed(abroad)}</b> in all.`
-        : `Sudan, 2023: <b>${num(rows[0].inside)}</b> new conflict displacements inside and <b>${signed(rows[0].abroad)}</b> abroad in one year.`;
-    for (const [k, b] of Object.entries(btns)) b.setAttribute("aria-pressed", String(k === mode));
-    tbl.refresh();
-  }
   function bar(label, v, max, color, signedLabel) {
     const b = el("div", "bar");
     b.style.setProperty("--c", color);
@@ -98,15 +101,54 @@ export async function mountHidden(root, opts = {}) {
     const fill = el("div", `fill${v < 0 ? " neg" : ""}`);
     fill.style.width = `${Math.max(0.3, (100 * Math.abs(v)) / max)}%`;
     track.append(fill);
-    const lab = html("div", "lab", `<span>${label}</span><b>${signedLabel ? signed(v) : num(v)}</b>`);
-    b.append(track, lab);
+    b.append(track, html("div", "lab", `<span>${label}</span><b>${signedLabel ? signed(v) : num(v)}</b>`));
     return b;
   }
+  function renderBars(rows) {
+    const max = Math.max(...rows.map((r) => Math.max(Math.abs(r.inside), Math.abs(r.abroad))));
+    pairs.replaceChildren();
+    for (const r of rows) {
+      const pair = el("div", "pair");
+      const bars = el("div", "bars");
+      bars.append(bar(WHAT[r.col], r.inside, max, COLOR[r.col], false), bar("change in people abroad", r.abroad, max, V.cat[0], true));
+      pair.append(html("div", "who", `${r.name}<small>${r.year}</small>`), bars);
+      pairs.append(pair);
+    }
+    pairs.setAttribute("aria-label", `Paired bars. ${rows.map((r) => `${r.name} ${r.year}: ${num(r.inside)} ${WHAT[r.col]}, ${signed(r.abroad)} abroad`).join("; ")}.`);
+    tableWrap.replaceChildren(buildTable());
+  }
+  function applyView() {
+    const bars = view === "bars";
+    alt.hidden = !bars;
+    unitsHost.hidden = bars;
+    unitKey.hidden = bars;
+    tableBtn.setAttribute("aria-pressed", String(bars));
+    root.classList.toggle("view-bars", bars);
+  }
+  function render({ animate = true } = {}) {
+    const rows = picks(mode);
+    const f = D.meta.floods_2024;
+    stat.innerHTML =
+      mode === "floods"
+        ? `2024: <b>${num(f.inside)}</b> new disaster displacements inside Niger, Chad and Nigeria; their people abroad rose by <b>${signed(f.abroad_change)}</b> in all, one for every ${dec(f.inside_per_one_abroad, 1)} displaced at home.`
+        : `Sudan, 2023: <b>${num(rows[0].inside)}</b> new conflict displacements inside and <b>${signed(rows[0].abroad)}</b> abroad in one year.`;
+    summary.textContent = rows.map((r) => `${r.name} ${r.year}: ${num(r.inside)} ${WHAT[r.col]}, ${signed(r.abroad)} abroad over the year`).join("; ") + ".";
+    units.show(rows, { animate });
+    renderBars(rows);
+    for (const [k, b] of Object.entries(btns)) b.setAttribute("aria-pressed", String(k === mode));
+  }
   function setMode(k) {
-    if (!MODES[k]) return;
+    if (!MODES[k] || k === mode) return;
     mode = k;
     render();
   }
-  render();
-  return { setMode, get mode() { return mode; } };
+  function setView(v) {
+    view = v;
+    applyView();
+    if (!unitsHost.hidden) units.show(picks(mode), { animate: false });
+  }
+  tableBtn.addEventListener("click", () => setView(view === "bars" ? "units" : "bars"));
+  applyView();
+  render({ animate: false });
+  return { setMode, setView, get mode() { return mode; } };
 }
