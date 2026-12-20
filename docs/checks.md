@@ -9,6 +9,11 @@ headlines and UNHCR's Global Trends 2025 and Global Report 2025.
 
 **Latest UNHCR year with data: 2025.** The project uses 2010 to 2025 (decision D5).
 
+The IDMC figures in this file are from the Internal Displacement Monitoring Centre's Global
+Internal Displacement Database (IDMC, 2026), licensed CC BY-NC-SA 3.0 IGO; the UNHCR figures are
+from the UNHCR Refugee Population Statistics Database (CC BY 4.0,
+https://www.unhcr.org/terms-use-datasets).
+
 ## UNHCR: API extract against the per-country CSVs on HDX
 
 Asylum countries checked: TCD, NER, CMR, MRT, EGY, SSD, BFA, MLI, NGA, SDN, CIV, TGO; years 2010 to 2025.

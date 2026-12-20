@@ -1,6 +1,6 @@
-// A unit chart: one dot per UNIT people. For each country-year, the dots that stayed inside (new
-// internal displacements, IDMC) sit in one block; the dots that crossed a border (the change in people
-// abroad, UNHCR) sit past a divider. Changing the rows re-deals the dots with a FLIP animation through
+// A unit chart: one dot per UNIT. For each country-year, the new internal displacements (IDMC, which
+// counts movements: one person displaced twice is counted twice) sit in one block; the change in people
+// abroad at the year's end (UNHCR) sits past a divider. The legend carries the units. Changing the rows re-deals the dots with a FLIP animation through
 // the Web Animations API, as the site's GLEAM page does; no chart library. Decisions B13, D7.
 import { V, el, html, num, signed } from "./common.js";
 

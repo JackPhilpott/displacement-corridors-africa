@@ -187,3 +187,22 @@ API (the site's GLEAM page's approach, no chart library), off under `prefers-red
 bars and the table stay behind the Table button as the text alternative, with a hidden summary sentence
 for screen readers. Chosen over the bars after screenshots of both: the Sudan block beside the floods'
 rows shows the scale at a glance, and the lone dots abroad say "one for every 45" without a number.
+
+**B24. Hero labels placed by collision test, each frame.** Each label tries the side written down for
+it, then the other seven, first close to its circle and then stepping out (12 to 60 px) with a thin
+leader line, and takes the first place that crosses no arc, no circle and no other label; it keeps that
+place while it stays clear, so labels do not jump during play. The arcs are traced in pixels with
+deck.gl's own curve (a paraboloid of height 0.9 tilted 35°, which at pitch 0 bows sideways by
+height × sin 35°), so the test sees what is drawn. A narrow frame (under 560 px) labels Sudan, Chad and
+the two largest hosts only. Label backgrounds are near-opaque. Checked for every year 2022 to 2025 at
+1280 and 390 px, light and dark: nothing in the way (the page exposes the result as
+`labelReport` on the hero element). `?year=` opens the hero at a given year for such checks. (Jack's
+note of 20 December: the "S. Sudan" label was crossed by an arc.)
+
+**B25. Unit-chart wording: displacements, not people who stayed.** IDMC's new displacements count
+movements: one person displaced twice is counted twice, and nobody is known to have "stayed". The
+legend now reads "new displacements inside the country, floods / conflict (IDMC)" and "one more person
+abroad at the year's end (UNHCR)", "each dot 20,000" carries no unit (the legend does: displacements
+for IDMC, people for UNHCR), the step and spoiler say "caused 3.7 million displacements" and "for every
+45 displacements at home", the table says "change in people abroad", and the notes say that one person
+can be counted more than once. (Jack's note of 20 December.)

@@ -2,13 +2,18 @@
 // deck.gl arcs over Natural Earth outlines (decisions B17, B19, B22). Every arc is a year-end
 // stock, so the play button moves between year-ends and the caption says so. The frame is fixed to
 // Africa, the Middle East and southern Europe; hosts beyond it are stubs to the edge plus one note.
-// Chad's arc sits on top in full orange, the rest are muted until hovered. If deck.gl does not
-// load, the table of the same numbers stands in.
-import { V, el, html, button, num, signed, dec, load, rgb, unhcrLine, plainLine, source, table, MEASURE } from "./common.js";
+// Chad's arc sits on top in full orange, the rest are muted until hovered. Labels are placed each
+// frame so that none sits on an arc, a circle or another label (B24). If deck.gl does not load, the
+// table of the same numbers stands in.
+import { V, el, html, button, num, signed, dec, load, rgb, unhcrLine, plainLine, source, table, MEASURE, params } from "./common.js";
 
 const YEAR_MS = 1600;
 const BBOX = [-18, -35, 56, 46]; // lon0, lat0, lon1, lat1: the frame
-const LABELS = 4; // largest non-featured hosts labelled, besides Sudan and Chad
+const LABELS = 4; // largest non-featured hosts labelled, besides Sudan and Chad (2 on a narrow frame)
+const RINGS = [0, 12, 24, 36, 48, 60]; // extra distance a label may step out from its circle, with a leader line
+const FONT = '"Source Sans 3", "Segoe UI", Arial, sans-serif';
+const ARC_HEIGHT = 0.9;
+const ARC_TILT = 35;
 
 export async function mountArcs(root, opts = {}) {
   const o = { base: "./", ...opts };
@@ -37,7 +42,8 @@ export async function mountArcs(root, opts = {}) {
     h.inFrame = inFrame(h);
     h.target = h.inFrame ? [h.lon, h.lat] : edgePoint(h);
   }
-  let year = years[years.length - 1];
+  const askedYear = Number(params.get("year"));
+  let year = years.includes(askedYear) ? askedYear : years[years.length - 1];
   let t = year; // fractional while animating
   let playing = false;
   let raf = 0;
@@ -135,20 +141,137 @@ export async function mountArcs(root, opts = {}) {
   }
   const width = (v) => 1 + 15 * Math.sqrt(v / maxV);
   const radius = (per) => 3 + 26 * Math.sqrt(per / maxPer);
-  // where each label sits so that it clears the circles and the bundle of arcs at Sudan
-  const LABEL_SIDE = { SDN: "below", TCD: "left", SSD: "below", LBY: "above", EGY: "right", ETH: "right", UGA: "below", CAF: "left", KEN: "right", FRA: "above", GRC: "above", ISR: "right", JOR: "right" };
-  const labelOffset = (d) => {
-    const side = LABEL_SIDE[d.iso] || "above";
-    const r = d.iso === origin.iso3 ? 4 : radius(d.per);
-    return side === "below" ? [0, r + 12] : side === "left" ? [-r - 6, 0] : side === "right" ? [r + 6, 0] : [0, -r - 10];
-  };
-  const anchor = (d) => (LABEL_SIDE[d.iso] === "left" ? "end" : LABEL_SIDE[d.iso] === "right" ? "start" : "middle");
+  const tilt = (d) => (d.host.featured || d.host.lon < origin.lon ? ARC_TILT : -ARC_TILT); // seen from above, a tilted arc still bows
+  const frameSize = () => [frame.clientWidth || 800, frame.clientHeight || 500];
   function view() {
-    const w = frame.clientWidth || 800;
-    const h = frame.clientHeight || 500;
+    const [w, h] = frameSize();
     const vp = new deck.WebMercatorViewport({ width: w, height: h });
     const { longitude, latitude, zoom } = vp.fitBounds([[BBOX[0], BBOX[1]], [BBOX[2], BBOX[3]]], { padding: 6 });
     return { longitude, latitude, zoom, pitch: 0, bearing: 0 };
+  }
+
+  // Label placement. Each label tries the side written down for it, then the other seven, first
+  // close to its circle and then further out with a leader line, and keeps the place it had while
+  // that place stays clear, so labels do not jump during play. A label that is clear nowhere takes
+  // the place with the least in its way. The arcs are traced in pixels with the
+  // same curve as deck.gl's ArcLayer: a paraboloid of height ARC_HEIGHT, tilted by ARC_TILT degrees,
+  // which at pitch 0 bows sideways by height × sin(tilt).
+  const LABEL_SIDE = { SDN: "below", TCD: "left", SSD: "below", LBY: "above", EGY: "right", ETH: "right", UGA: "below", CAF: "left", KEN: "right", FRA: "above", GRC: "above", ISR: "right", JOR: "right" };
+  const SIDES = ["above", "below", "left", "right", "above-left", "above-right", "below-left", "below-right"];
+  const kept = new Map(); // iso -> the place (side and ring) it had last frame
+  const measure = document.createElement("canvas").getContext("2d");
+  const textWidth = (text, size) => {
+    measure.font = `600 ${size}px ${FONT}`;
+    return measure.measureText(text).width;
+  };
+  const labelSize = (d) => (d.iso === origin.iso3 || d.host.featured ? 14 : 12);
+  const sideOffset = (side, r) => {
+    const dx = r + 6;
+    const dy = r + 10;
+    const dd = (r + 8) * 0.8;
+    return { above: [0, -dy], below: [0, dy], left: [-dx, 0], right: [dx, 0], "above-left": [-dd, -dd], "above-right": [dd, -dd], "below-left": [-dd, dd], "below-right": [dd, dd] }[side];
+  };
+  const sideAnchor = (side) => (side.endsWith("left") ? "end" : side.endsWith("right") ? "start" : "middle");
+  const arcPoints = (S, T, tiltDeg, n = 24) => {
+    const dx = T[0] - S[0];
+    const dy = T[1] - S[1];
+    const d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d;
+    const uy = dy / d;
+    const sinT = Math.sin((tiltDeg * Math.PI) / 180);
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const r = i / n;
+      const h = ARC_HEIGHT * d * Math.sqrt(r * (1 - r)) * sinT;
+      pts.push([S[0] + ux * r * d + uy * h, S[1] + uy * r * d - ux * h]); // (uy, -ux): left of travel, pixel y down
+    }
+    return pts;
+  };
+  // Liang-Barsky: does the segment a-b cross the box?
+  function segHits(ax, ay, bx, by, box) {
+    let t0 = 0;
+    let t1 = 1;
+    const dx = bx - ax;
+    const dy = by - ay;
+    for (const [p, q] of [[-dx, ax - box.x0], [dx, box.x1 - ax], [-dy, ay - box.y0], [dy, box.y1 - ay]]) {
+      if (p === 0) {
+        if (q < 0) return false;
+        continue;
+      }
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+    }
+    return t0 <= t1;
+  }
+  const polyHits = (poly, box) => {
+    const m = poly.w / 2 + 1;
+    const b = { x0: box.x0 - m, y0: box.y0 - m, x1: box.x1 + m, y1: box.y1 + m };
+    for (let i = 1; i < poly.pts.length; i++) if (segHits(poly.pts[i - 1][0], poly.pts[i - 1][1], poly.pts[i][0], poly.pts[i][1], b)) return true;
+    return false;
+  };
+  const circleHits = (c, box) => {
+    const nx = Math.max(box.x0, Math.min(c.x, box.x1));
+    const ny = Math.max(box.y0, Math.min(c.y, box.y1));
+    return Math.hypot(c.x - nx, c.y - ny) < c.r + 1;
+  };
+  const rectHits = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  function placeLabels(items, data, inside) {
+    const [W, H] = frameSize();
+    const vp = new deck.WebMercatorViewport({ width: W, height: H, ...view() });
+    const S = vp.project([origin.lon, origin.lat]);
+    const polys = data.filter((d) => d.v > 0).map((d) => ({ iso: d.iso, pts: arcPoints(S, vp.project(d.host.target), tilt(d)), w: width(d.v) * (d.host.featured ? 1.4 : 1) }));
+    const circles = inside.map((d) => {
+      const [x, y] = vp.project([d.host.lon, d.host.lat]);
+      return { iso: d.iso, x, y, r: radius(d.per) };
+    });
+    const boxes = [];
+    const placed = new Map();
+    const leaders = [];
+    const sides = (d) => [LABEL_SIDE[d.iso] || "above", ...SIDES].filter((x, i, a) => a.indexOf(x) === i);
+    for (const d of items) {
+      const [px, py] = vp.project([d.host.lon, d.host.lat]);
+      const size = labelSize(d);
+      const w = textWidth(d.host.name, size) + 6;
+      const h = size * 1.2 + 2;
+      const r = d.iso === origin.iso3 ? 6 : radius(d.per);
+      const tries = RINGS.flatMap((ring) => sides(d).map((side) => ({ side, ring })));
+      if (kept.has(d.iso)) tries.unshift(kept.get(d.iso));
+      let best = null;
+      for (const { side, ring } of tries) {
+        const [ox, oy] = sideOffset(side, r + ring);
+        const anchor = sideAnchor(side);
+        const x0 = anchor === "middle" ? px + ox - w / 2 : anchor === "start" ? px + ox : px + ox - w;
+        const box = { x0, y0: py + oy - h / 2, x1: x0 + w, y1: py + oy + h / 2 };
+        let pen = 0;
+        const hits = [];
+        for (const poly of polys) if (polyHits(poly, box)) (pen += 1), hits.push(`arc ${poly.iso}`);
+        for (const c of circles) if (c.iso !== d.iso && circleHits(c, box)) (pen += 1), hits.push(`circle ${c.iso}`);
+        for (const b of boxes) if (rectHits(b, box)) (pen += 3), hits.push("label");
+        if (box.x0 < 2 || box.y0 < 2 || box.x1 > W - 2 || box.y1 > H - 2) (pen += 5), hits.push("edge");
+        if (!best || pen < best.pen) best = { side, ring, pen, hits, box, offset: [ox, oy], anchor };
+        if (pen === 0) break;
+      }
+      kept.set(d.iso, { side: best.side, ring: best.ring });
+      boxes.push(best.box);
+      placed.set(d.iso, best);
+      if (best.ring > 0 && d.iso !== origin.iso3) {
+        // a leader from the circle's edge to the nearest point of the label box
+        const nx = Math.max(best.box.x0, Math.min(px, best.box.x1));
+        const ny = Math.max(best.box.y0, Math.min(py, best.box.y1));
+        const len = Math.hypot(nx - px, ny - py) || 1;
+        const sx = px + ((nx - px) / len) * r;
+        const sy = py + ((ny - py) / len) * r;
+        leaders.push({ iso: d.iso, from: vp.unproject([sx, sy]), to: vp.unproject([nx, ny]) });
+      }
+    }
+    root.labelReport = { t, labels: [...placed].map(([iso, b]) => ({ iso, side: b.side, ring: b.ring, inTheWay: b.hits })) };
+    return { placed, leaders };
   }
   function layers(tt) {
     const data = frameRows(tt);
@@ -159,7 +282,10 @@ export async function mountArcs(root, opts = {}) {
     const inside = data.filter((d) => d.host.inFrame);
     const muted = rgb("cat-1", V.isDark() ? 110 : 90);
     const bright = rgb("cat-1", 255);
-    const labelled = new Set([origin.iso3, ...featured.map((d) => d.iso), ...others.filter((d) => d.host.inFrame).sort((a, b) => b.v - a.v).slice(0, LABELS).map((d) => d.iso)]);
+    const nLabels = frameSize()[0] < 560 ? 2 : LABELS;
+    const labelled = new Set([origin.iso3, ...featured.map((d) => d.iso), ...others.filter((d) => d.host.inFrame).sort((a, b) => b.v - a.v).slice(0, nLabels).map((d) => d.iso)]);
+    const labelItems = [{ iso: origin.iso3, host: origin, v: Infinity, per: 0 }, ...inside.filter((d) => labelled.has(d.iso)).sort((a, b) => b.v - a.v)];
+    const { placed, leaders } = placeLabels(labelItems, data, inside);
     return [
       new deck.GeoJsonLayer({
         id: "countries",
@@ -197,8 +323,8 @@ export async function mountArcs(root, opts = {}) {
         getWidth: (d) => width(d.v) + (d.iso === hovered ? 1.5 : 0),
         widthUnits: "pixels",
         widthMinPixels: 1,
-        getHeight: 0.9,
-        getTilt: (d) => (d.host.lon < origin.lon ? 35 : -35), // seen from above, a tilted arc still bows
+        getHeight: ARC_HEIGHT,
+        getTilt: (d) => tilt(d),
         pickable: true,
         onHover: (info) => {
           const iso = info.object?.iso ?? null;
@@ -219,30 +345,41 @@ export async function mountArcs(root, opts = {}) {
         getWidth: (d) => width(d.v) * 1.4,
         widthUnits: "pixels",
         widthMinPixels: 2,
-        getHeight: 0.9,
-        getTilt: 35,
+        getHeight: ARC_HEIGHT,
+        getTilt: (d) => tilt(d),
         pickable: true,
         updateTriggers: { getWidth: tt, getSourceColor: theme, getTargetColor: theme },
       }),
+      new deck.LineLayer({
+        id: "leaders",
+        data: leaders,
+        getSourcePosition: (d) => d.from,
+        getTargetPosition: (d) => d.to,
+        getColor: rgb("ink-2"),
+        getWidth: 1,
+        widthUnits: "pixels",
+        pickable: false,
+        updateTriggers: { getColor: theme },
+      }),
       new deck.TextLayer({
         id: "labels",
-        data: [{ iso: origin.iso3, host: origin, v: Infinity, per: 0 }, ...inside.filter((d) => labelled.has(d.iso))],
+        data: labelItems,
         getPosition: (d) => [d.host.lon, d.host.lat],
         getText: (d) => d.host.name,
-        getSize: (d) => (d.iso === origin.iso3 || d.host.featured ? 14 : 12),
+        getSize: (d) => labelSize(d),
         getColor: rgb("ink"),
-        getPixelOffset: (d) => labelOffset(d),
-        fontFamily: '"Source Sans 3", "Segoe UI", Arial, sans-serif',
+        getPixelOffset: (d) => placed.get(d.iso).offset,
+        fontFamily: FONT,
         fontWeight: 600,
         fontSettings: { sdf: false },
         characterSet: "auto",
         background: true,
-        getBackgroundColor: rgb("surface", 190),
+        getBackgroundColor: rgb("surface", 235),
         backgroundPadding: [3, 1, 3, 1],
-        getTextAnchor: (d) => anchor(d),
+        getTextAnchor: (d) => placed.get(d.iso).anchor,
         getAlignmentBaseline: "center",
         pickable: false,
-        updateTriggers: { getColor: theme, getBackgroundColor: theme, getPixelOffset: tt, getSize: 1, getTextAnchor: 1 },
+        updateTriggers: { getColor: theme, getBackgroundColor: theme, getPixelOffset: tt, getSize: 1, getTextAnchor: tt },
       }),
     ];
   }

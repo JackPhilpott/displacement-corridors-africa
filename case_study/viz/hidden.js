@@ -1,7 +1,7 @@
 // What the arcs hide: new internal displacements in a year (IDMC) beside the change in the
 // country's people abroad (UNHCR) over the same year. Two modes: the 2024 floods in Niger, Chad
 // and Nigeria; then Sudan's 2023 war year added on the same scale. Shown as a unit chart (one dot
-// per 20,000 people, re-dealt between modes); the paired bars and the table are the text
+// per 20,000: displacements for IDMC, people for UNHCR, re-dealt between modes); the paired bars and the table are the text
 // alternative, behind the Table button. Decisions B13 (licence line), D7 (association only).
 import { V, el, html, button, num, signed, dec, load, idmcLine, unhcrLine, source, table, params } from "./common.js";
 import { createUnits, UNIT } from "./units.js";
@@ -14,7 +14,7 @@ const MODES = {
   },
 };
 const WHAT = { disaster_new: "new disaster displacements inside", conflict_new: "new conflict displacements inside" };
-const SHORT = { disaster_new: "displaced inside by floods", conflict_new: "displaced inside by conflict" };
+const SHORT = { disaster_new: "new displacements inside, floods", conflict_new: "new displacements inside, conflict" };
 const COLOR = { disaster_new: V.cat[4], conflict_new: V.highlight };
 const CLS = { disaster_new: "disaster", conflict_new: "conflict" };
 
@@ -46,9 +46,9 @@ export async function mountHidden(root, opts = {}) {
   const unitKey = html(
     "div",
     "legendrow",
-    `<span class="viz-key">each dot ${num(UNIT)} people</span>` +
-      `<span class="viz-key"><i class="udot in disaster key"></i> stayed inside, floods (IDMC)</span>` +
-      `<span class="viz-key"><i class="udot in conflict key"></i> stayed inside, conflict (IDMC)</span>` +
+    `<span class="viz-key">each dot ${num(UNIT)}</span>` +
+      `<span class="viz-key"><i class="udot in disaster key"></i> new displacements inside the country, floods (IDMC)</span>` +
+      `<span class="viz-key"><i class="udot in conflict key"></i> new displacements inside the country, conflict (IDMC)</span>` +
       `<span class="viz-key"><i class="udot out key"></i> one more person abroad at the year's end (UNHCR)</span>`
   );
   root.append(unitKey);
@@ -90,7 +90,7 @@ export async function mountHidden(root, opts = {}) {
   const buildTable = () =>
     table(
       "New internal displacements in the year (IDMC, CC BY-NC-SA 3.0 IGO) and the change in people abroad over the same year (UNHCR, refugees and asylum-seekers).",
-      ["Country", { label: "Year" }, { label: "Measure" }, { label: "New displacements inside", n: true }, { label: "Change abroad", n: true }, { label: "Abroad at year end", n: true }],
+      ["Country", { label: "Year" }, { label: "Measure" }, { label: "New displacements inside", n: true }, { label: "Change in people abroad", n: true }, { label: "People abroad at year end", n: true }],
       picks(mode).map((p) => [p.name, String(p.year), WHAT[p.col], num(p.inside), signed(p.abroad), num(p.abroadStock)])
     );
 
@@ -130,9 +130,9 @@ export async function mountHidden(root, opts = {}) {
     const f = D.meta.floods_2024;
     stat.innerHTML =
       mode === "floods"
-        ? `2024: <b>${num(f.inside)}</b> new disaster displacements inside Niger, Chad and Nigeria; their people abroad rose by <b>${signed(f.abroad_change)}</b> in all, one for every ${dec(f.inside_per_one_abroad, 1)} displaced at home.`
+        ? `2024: <b>${num(f.inside)}</b> new disaster displacements inside Niger, Chad and Nigeria; their people abroad rose by <b>${signed(f.abroad_change)}</b> in all, one for every ${dec(f.inside_per_one_abroad, 1)} displacements at home.`
         : `Sudan, 2023: <b>${num(rows[0].inside)}</b> new conflict displacements inside and <b>${signed(rows[0].abroad)}</b> abroad in one year.`;
-    summary.textContent = rows.map((r) => `${r.name} ${r.year}: ${num(r.inside)} ${WHAT[r.col]}, ${signed(r.abroad)} abroad over the year`).join("; ") + ".";
+    summary.textContent = rows.map((r) => `${r.name} ${r.year}: ${num(r.inside)} ${WHAT[r.col]}, ${signed(r.abroad)} people abroad over the year`).join("; ") + ".";
     units.show(rows, { animate });
     renderBars(rows);
     for (const [k, b] of Object.entries(btns)) b.setAttribute("aria-pressed", String(k === mode));
