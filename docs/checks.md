@@ -2,8 +2,9 @@
 
 Written by `scripts/check_totals.py` from the files pinned in `data/manifest.csv`. Both source
 websites refuse automated fetches, so each check uses the same figures as published through a
-second channel (decision B4 in `decisions.md`). Jack is asked to spot-check a few figures by hand
-on the websites.
+second channel (decision B4 in `decisions.md`). Each pair comes from one database, so a match shows
+that the download is consistent with what the publisher distributes, not agreement between
+independent sources. Jack is asked to spot-check a few figures by hand on the websites.
 
 **Latest UNHCR year with data: 2025.** The project uses 2010 to 2025 (decision D5).
 
@@ -22,12 +23,48 @@ Asylum countries checked: TCD, NER, CMR, MRT, EGY, SSD, BFA, MLI, NGA, SDN, CIV,
 - Country-years or rows compared: 191; matching: 191; mismatching: 0 (including rows with a non-zero value on one side only).
 - Rows only in the first source: 0; only in the second: 0 (all-zero rows that one product drops are not counted as mismatches).
 
+## IDMC: HDX files against the headline figures printed in the GRID 2026 report
+
+The report PDF is pinned in the manifest; `data/grid2026_headline_figures.csv` transcribes its
+figures with page numbers and quotes. This is the one check against a figure the publisher chose
+to print, rather than a second copy of the database.
+
+### IDMC HDX files against GRID 2026 headline figures
+
+- Country-years or rows compared: 18; matching: 18; mismatching: 0 (including rows with a non-zero value on one side only).
+- Rows only in the first source: 0; only in the second: 0 (all-zero rows that one product drops are not counted as mismatches).
+- Compared at the precision of each printed headline (see `round_like`).
+
+All figures compared:
+
+| iso3   |   year | measure        |   hdx_value |   hdx_rounded |   grid_headline |   page |
+|:-------|-------:|:---------------|------------:|--------------:|----------------:|-------:|
+| NGA    |   2025 | conflict_new   |      353624 |        354000 |          354000 |      8 |
+| NGA    |   2025 | disaster_new   |      153254 |        153000 |          153000 |      8 |
+| NGA    |   2025 | conflict_stock |     3495705 |       3500000 |         3500000 |     20 |
+| BFA    |   2025 | conflict_new   |      315738 |        316000 |          316000 |      8 |
+| BFA    |   2025 | disaster_new   |         211 |           210 |             210 |      8 |
+| BFA    |   2025 | conflict_stock |     2062534 |       2100000 |         2100000 |     20 |
+| TCD    |   2025 | conflict_new   |       36144 |         36000 |           36000 |      8 |
+| TCD    |   2025 | disaster_new   |       89245 |         89000 |           89000 |      8 |
+| TCD    |   2025 | conflict_stock |      592630 |        593000 |          593000 |     20 |
+| NER    |   2025 | conflict_new   |      166128 |        166000 |          166000 |      8 |
+| NER    |   2025 | disaster_new   |        1894 |          1900 |            1900 |      8 |
+| NER    |   2025 | conflict_stock |      392474 |        392000 |          392000 |     20 |
+| MLI    |   2025 | conflict_new   |       95460 |         95000 |           95000 |      8 |
+| MLI    |   2025 | disaster_new   |        5878 |          5900 |            5900 |      8 |
+| MLI    |   2025 | conflict_stock |      408646 |        409000 |          409000 |     20 |
+| SDN    |   2025 | conflict_new   |     1732551 |       1733000 |         1733000 |      8 |
+| SDN    |   2025 | disaster_new   |       30175 |         30000 |           30000 |      8 |
+| SDN    |   2025 | conflict_stock |     9116896 |       9100000 |         9100000 |      9 |
+
 ## IDMC: GIDD conflict stock (HDX) against IDMC's figures as republished by UNHCR
 
 ### IDMC conflict stock, seven origins
 
 - Country-years or rows compared: 95; matching: 72; mismatching: 28 (including rows with a non-zero value on one side only).
 - Rows only in the first source: 5; only in the second: 0 (all-zero rows that one product drops are not counted as mismatches).
+- The HDX conflict file never says 'conflict'; the match with UNHCR's republication of IDMC's conflict stocks for 2016-2024 confirms that reading. The 2010-2015 differences are between IDMC vintages: UNHCR's copy carries older figures (for example Sudan 2010, 1,624,100 against 4,800,000).
 
 Mismatches:
 

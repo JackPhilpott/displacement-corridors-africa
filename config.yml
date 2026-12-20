@@ -61,6 +61,10 @@ sources:
       - file: idmc/idmc_disasters_global.csv
         hdx_dataset: idmc-internal-displacements-new-displacements-associated-with-disasters
         hdx_resource: Internal displacements (new displacements) associated with disasters
+      # The Global Report on Internal Displacement 2026 (PDF, 13 MB): the published headline figures that
+      # data/grid2026_headline_figures.csv transcribes for the check in docs/checks.md.
+      - file: idmc/IDMC-GRID-2026-Global-Report-on-Internal-Displacement.pdf
+        url: https://api.internal-displacement.org/sites/default/files/2026-05/IDMC-GRID-2026-Global-Report-on-Internal-Displacement.pdf
   worldbank:
     # World Bank World Development Indicators, total population (SP.POP.TOTL), bulk CSV. CC BY 4.0.
     files:

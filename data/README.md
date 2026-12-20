@@ -25,10 +25,17 @@ modified" date; for API extracts the number of pages and rows).
 | :- | :- | :- | :- |
 | `download_unhcr.py` | `unhcr/population_2010_2025.csv`, `unhcr/solutions_2010_2025.csv`, `unhcr/idmc_2010_2025.csv` | UNHCR Refugee Population Statistics Database, through the [Refugee Statistics API](https://api.unhcr.org/docs/refugee-statistics.html) | [CC BY 4.0](https://www.unhcr.org/terms-use-datasets). Credit "UNHCR Refugee Population Statistics Database". The `idmc` endpoint republishes IDMC's figures and is used only as a cross-check |
 | `download_unhcr_hdx.py` | `unhcr_hdx/residing_<iso3>.csv` for 12 asylum countries | The same UNHCR figures as published on [HDX](https://data.humdata.org/organization/unhcr), one dataset per country | CC BY-IGO on HDX. Used only to check the API totals |
-| `download_idmc.py` | `idmc/idmc_conflict_global.csv`, `idmc/idmc_disasters_global.csv` | Internal Displacement Monitoring Centre, [Global Internal Displacement Database](https://www.internal-displacement.org/database/displacement-data/), via HDX | HDX labels the files CC BY-IGO; IDMC's [API documentation](https://www.internal-displacement.org/database/api-documentation/) licenses the data **CC BY-NC-SA 3.0 IGO**. This project applies the stricter terms: every IDMC-derived table and figure is marked CC BY-NC-SA 3.0 IGO. Citation: "Internal Displacement Monitoring Centre. Global Internal Displacement Database. IDMC (2026)" |
+| `download_idmc.py` | `idmc/idmc_conflict_global.csv`, `idmc/idmc_disasters_global.csv`, `idmc/IDMC-GRID-2026-Global-Report-on-Internal-Displacement.pdf` | Internal Displacement Monitoring Centre, [Global Internal Displacement Database](https://www.internal-displacement.org/database/displacement-data/), via HDX | HDX labels the files CC BY-IGO; IDMC's [API documentation](https://www.internal-displacement.org/database/api-documentation/) licenses the data **CC BY-NC-SA 3.0 IGO**. This project applies the stricter terms: every IDMC-derived table and figure is marked CC BY-NC-SA 3.0 IGO. Citation: "Internal Displacement Monitoring Centre. Global Internal Displacement Database. IDMC (2026)" |
 | `download_worldbank.py` | `worldbank/API_SP.POP.TOTL.zip` | World Bank, World Development Indicators, [Population, total (SP.POP.TOTL)](https://data.worldbank.org/indicator/SP.POP.TOTL) | [CC BY 4.0](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets) |
 | `download_ucdp.py` | `ucdp/ged261-csv.zip` | Uppsala Conflict Data Program, [Georeferenced Event Dataset 26.1](https://ucdp.uu.se/downloads/) | CC BY 4.0, citing Sundberg and Melander (2013) and Davies, Pettersson and Öberg (2026) |
 | `download_boundaries.py` | `boundaries/ne_50m_admin_0_countries.zip` | [Natural Earth](https://www.naturalearthdata.com/) 1:50m Admin 0 countries | Public domain |
+
+## The one hand-made input
+
+[`grid2026_headline_figures.csv`](grid2026_headline_figures.csv) transcribes the headline figures printed
+in IDMC's Global Report on Internal Displacement 2026 (the PDF above) for the seven countries: new
+conflict and disaster displacements in 2025 and the year-end stock, each with the page and the quoted
+wording. `scripts/check_totals.py` compares the HDX files with them at the headline's own precision.
 
 `scripts/download_all.py` runs all six. `scripts/build_duckdb.py` loads them into `data/corridors.duckdb`
 and writes the boundaries as GeoParquet; `scripts/check_totals.py` compares the loaded totals with the

@@ -17,7 +17,14 @@ import pandas as pd
 
 from corridors.countries import ORIGINS
 from corridors.download import RAW, ROOT
-from corridors.load import FILES, read_idmc_conflict, read_unhcr_idmc, read_unhcr_population
+from corridors.load import (
+    FILES,
+    idmc_disasters_by_year,
+    read_idmc_conflict,
+    read_idmc_disasters,
+    read_unhcr_idmc,
+    read_unhcr_population,
+)
 
 CHECKS_MD = ROOT / "docs" / "checks.md"
 HDX_HOSTS = ["TCD", "NER", "CMR", "MRT", "EGY", "SSD", "BFA", "MLI", "NGA", "SDN", "CIV", "TGO"]
@@ -73,6 +80,66 @@ def compare(
     return Comparison(name, keys, len(both), mism, len(only_left), len(only_right))
 
 
+def round_like(value: float, headline: float) -> int:
+    """`value` rounded to the precision the headline was printed at.
+
+    A headline such as 354,000 has three significant digits, 9,100,000 has two and 210 has two, so the
+    comparison asks whether the full figure rounds to the headline, not whether it equals it.
+    """
+    if headline == 0:
+        return int(round(value))
+    digits = str(int(headline)).rstrip("0")
+    sig = len(digits)
+    magnitude = 10 ** (len(str(int(headline))) - sig)
+    return int(round(value / magnitude) * magnitude)
+
+
+def read_headlines(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path)
+
+
+def grid_check(
+    raw: Path = RAW, headlines: Path = ROOT / "data" / "grid2026_headline_figures.csv"
+) -> Comparison:
+    """IDMC's HDX files against the headline figures printed in the GRID 2026 report, at the report's
+    own precision. The report figures were transcribed by hand into data/grid2026_headline_figures.csv
+    (each with its page and quote); the PDF itself is pinned in the manifest."""
+    conflict = read_idmc_conflict(raw / FILES["idmc_conflict"])
+    disasters = idmc_disasters_by_year(read_idmc_disasters(raw / FILES["idmc_disasters"]))
+    head = read_headlines(headlines)
+    rows = []
+    for r in head.itertuples(index=False):
+        if r.measure == "conflict_new":
+            v = conflict.loc[(conflict.iso3 == r.iso3) & (conflict.year == r.year), "new_displacement"]
+        elif r.measure == "conflict_stock":
+            v = conflict.loc[(conflict.iso3 == r.iso3) & (conflict.year == r.year), "total_displacement"]
+        elif r.measure == "disaster_new":
+            v = disasters.loc[(disasters.iso3 == r.iso3) & (disasters.year == r.year), "new_displacement"]
+        else:
+            raise ValueError(r.measure)
+        value = float(v.iloc[0]) if len(v) else float("nan")
+        rows.append(
+            {
+                "iso3": r.iso3,
+                "year": r.year,
+                "measure": r.measure,
+                "hdx_value": value,
+                "hdx_rounded": round_like(value, r.headline) if value == value else None,
+                "grid_headline": r.headline,
+                "page": r.page,
+            }
+        )
+    df = pd.DataFrame(rows)
+    df["hdx_value"] = df["hdx_value"].round().astype("Int64")
+    mism = df[df["hdx_rounded"] != df["grid_headline"]].reset_index(drop=True)
+    mism["_merge"] = "both"
+    c = Comparison(
+        "IDMC HDX files against GRID 2026 headline figures", ["iso3", "year", "measure"], len(df), mism
+    )
+    c.notes.append("Compared at the precision of each printed headline (see `round_like`).")
+    return c, df
+
+
 def read_hdx_residing(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path).rename(columns=HDX_RENAME)
     df["coo_iso"] = df["coo_iso"].replace(HDX_CODE_FIX)
@@ -107,6 +174,11 @@ def idmc_checks(raw: Path = RAW, year_from: int = 2010, year_to: int = 2025):
     gidd_scope = gidd[gidd["iso3"].isin(ORIGINS)]
     copy_scope = copy[copy["iso3"].isin(ORIGINS)]
     scope = compare(gidd_scope, copy_scope, ["iso3", "year"], ["idps"], "IDMC conflict stock, seven origins")
+    scope.notes.append(
+        "The HDX conflict file never says 'conflict'; the match with UNHCR's republication of IDMC's "
+        "conflict stocks for 2016-2024 confirms that reading. The 2010-2015 differences are between IDMC "
+        "vintages: UNHCR's copy carries older figures (for example Sudan 2010, 1,624,100 against 4,800,000)."
+    )
     world = compare(gidd, copy, ["iso3", "year"], ["idps"], "IDMC conflict stock, all countries")
     return scope, world
 
@@ -132,6 +204,7 @@ def to_markdown(c: Comparison, limit: int = 40) -> str:
 def run(out: Path = CHECKS_MD) -> list[Comparison]:
     rows, totals = unhcr_checks()
     scope, world = idmc_checks()
+    grid, grid_table = grid_check()
     api = read_unhcr_population(RAW / FILES["unhcr_population"])
     latest = int(api.loc[api["refugees"] > 0, "year"].max())
     text = [
@@ -139,8 +212,9 @@ def run(out: Path = CHECKS_MD) -> list[Comparison]:
         "",
         "Written by `scripts/check_totals.py` from the files pinned in `data/manifest.csv`. Both source",
         "websites refuse automated fetches, so each check uses the same figures as published through a",
-        "second channel (decision B4 in `decisions.md`). Jack is asked to spot-check a few figures by hand",
-        "on the websites.",
+        "second channel (decision B4 in `decisions.md`). Each pair comes from one database, so a match shows",
+        "that the download is consistent with what the publisher distributes, not agreement between",
+        "independent sources. Jack is asked to spot-check a few figures by hand on the websites.",
         "",
         f"**Latest UNHCR year with data: {latest}.** The project uses 2010 to {latest} (decision D5).",
         "",
@@ -150,10 +224,21 @@ def run(out: Path = CHECKS_MD) -> list[Comparison]:
         "",
         to_markdown(rows),
         to_markdown(totals),
+        "## IDMC: HDX files against the headline figures printed in the GRID 2026 report",
+        "",
+        "The report PDF is pinned in the manifest; `data/grid2026_headline_figures.csv` transcribes its",
+        "figures with page numbers and quotes. This is the one check against a figure the publisher chose",
+        "to print, rather than a second copy of the database.",
+        "",
+        to_markdown(grid),
+        "All figures compared:",
+        "",
+        grid_table.to_markdown(index=False),
+        "",
         "## IDMC: GIDD conflict stock (HDX) against IDMC's figures as republished by UNHCR",
         "",
         to_markdown(scope),
         to_markdown(world),
     ]
     out.write_text("\n".join(text), encoding="utf-8", newline="\n")
-    return [rows, totals, scope, world]
+    return [rows, totals, grid, scope, world]
