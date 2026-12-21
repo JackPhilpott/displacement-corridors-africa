@@ -2,6 +2,7 @@
 title: "Sudan in every direction"
 subtitle: "Where people displaced from the Sahel, Lake Chad and Darfur were living at each year's end, 2010 to 2025. Open data, year-end stocks, no routes."
 pagetitle: "Sudan in every direction: displacement across the Sahel, Lake Chad and Darfur, 2010 to 2025"
+description: "Where people displaced from seven countries were living at each year's end, 2010 to 2025: one war, floods that barely showed abroad, and a creep to the coast."
 page-layout: article
 format:
   closeread-html:
@@ -49,31 +50,31 @@ cr-style:
 
 :::{#cr-hidden}
 ```{=html}
-<div class="stage"><div id="story-hidden"></div></div>
+<div class="stage"><div id="story-hidden" role="region" aria-label="Step visual: the 2024 floods and Sudan's 2023, as dots"></div></div>
 ```
 :::
 
 :::{#cr-burkina}
 ```{=html}
-<div class="stage"><div id="story-burkina"></div></div>
+<div class="stage"><div id="story-burkina" role="region" aria-label="Step visual: Burkina Faso's refugees by host country"></div></div>
 ```
 :::
 
 :::{#cr-lakechad}
 ```{=html}
-<div class="stage"><div id="story-lakechad"></div></div>
+<div class="stage"><div id="story-lakechad" role="region" aria-label="Step visual: Nigerians abroad in the Lake Chad hosts"></div></div>
 ```
 :::
 
 :::{#cr-assoc}
 ```{=html}
-<div class="stage"><div id="story-assoc"></div></div>
+<div class="stage"><div id="story-assoc" role="region" aria-label="Step visual: the association chart"></div></div>
 ```
 :::
 
 :::{#cr-timeline}
 ```{=html}
-<div class="stage"><div id="story-timeline"></div></div>
+<div class="stage"><div id="story-timeline" role="region" aria-label="Step visual: the timeline of events"></div></div>
 ```
 :::
 

@@ -206,3 +206,30 @@ abroad at the year's end (UNHCR)", "each dot 20,000" carries no unit (the legend
 for IDMC, people for UNHCR), the step and spoiler say "caused 3.7 million displacements" and "for every
 45 displacements at home", the table says "change in people abroad", and the notes say that one person
 can be counted more than once. (Jack's note of 20 December.)
+
+**B26. The page passes its browser tests: panels, keys, focus, the re-deal.** 21 December 2026, from
+the coordinator's test of the page inside the website (five failures, all in `case_study/`). (1) The
+page's arrow-key handler stopped closeread's own handler only after returning early for form controls,
+so Right on the year slider also scrolled the story to its first step; it now stops propagation first,
+as Project A's B23 does. (2) closeread stacks the sticky panels and fades the inactive ones to opacity 0
+but leaves them on top: a click on a step's Table button landed on the invisible timeline, and dozens of
+Tab stops fell inside invisible panels. An inactive panel now takes no pointer and becomes
+`visibility: hidden` once its 0.5 s fade has ended, with `transition: none` under reduced motion (the
+same rule as Project A's). (3) The timeline lane's SVG was `aria-hidden` yet held focusable marks; it is
+now an exposed, labelled group, and only its axis years and mark numbers are hidden as decoration (each
+mark carries its own label). (4) The Sudan step overflows its 52 svh box at 390 px with nothing
+focusable inside; each stage is now a labelled region that takes a tab stop only while its content
+overflows, and so does a table wider than its box (the site theme makes tables scroll sideways, and the
+hero's table does so at 390 px); a resize and a mutation observer keep that current. (5) The unit chart's ResizeObserver
+re-showed the dots without animation whenever the host's size changed, which `show()` itself does by
+setting the height, so the re-deal was cancelled one frame after it started; the observer now re-lays
+only on a width change. Checked in headless Edge at 1280 and 390 px, light and dark, with motion on and
+reduced: the slider by keys (the page does not move) and by pointer, Play, the Chad arc's tooltip, every
+Table button (the click lands, the table shows and hides), the dots regrouping (every animation runs its
+course and none is cancelled; a jump under reduced motion), Tab order (no stop inside a hidden panel,
+every stop with a visible ring), no sideways scroll, and axe with every fold open. Also from the same
+note: the card description was one character over the listing's 160 and now reads "floods that barely
+showed abroad" (158 characters, also in the page's front matter); the January 2022 Burkina Faso source
+is dated 25 January 2022, as the story is; the 30 September 2022 coup cites UN News 1129117, since the
+story cited before could not be confirmed, and its text says what that story says; and all 13 links
+that refuse scripts were opened by hand on 21 December (`checks.md`).

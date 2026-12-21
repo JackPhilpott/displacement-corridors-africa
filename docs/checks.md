@@ -179,3 +179,16 @@ Mismatches (first 40):
 | CAF    |   2014 |      438500 |       438538 | both       |
 | CIV    |   2010 |      521836 |       514515 | both       |
 | CIV    |   2011 |      247000 |       300889 | both       |
+
+## Outbound links that refuse scripts, checked by hand
+
+Thirteen distinct links in this repository and the case-study page refuse automated requests
+(unhcr.org, five; data.worldbank.org, one; ReliefWeb, three; UN News, four). All thirteen were
+opened by hand on 21 December 2026: each page opens, does not redirect to a home page, and
+carries the quoted figures or supports the timeline event's label and date. Two corrections
+followed, both in `data/timeline_events.csv`: the UN News story on the 24 January 2022 coup in
+Burkina Faso is dated 25 January 2022, so its source line now says so; and the UN News story cited
+for the 30 September 2022 coup could not be confirmed, so the event now cites
+https://news.un.org/en/story/2022/10/1129117 ("Burkina Faso: UN chief condemns any attempt to
+seize power by the force of arms", 1 October 2022) and its text says what that story says. The
+other eleven links were confirmed as they stood.
