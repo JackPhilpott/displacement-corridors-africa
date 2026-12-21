@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/JackPhilpott/displacement-corridors-africa/actions/workflows/ci.yml/badge.svg)](https://github.com/JackPhilpott/displacement-corridors-africa/actions/workflows/ci.yml)
 
-**Status.** Data, checks and findings are done; the case-study page is a draft that will move to
-[jackphilpott.github.io](https://jackphilpott.github.io).
+**Status.** Data, checks and findings are done, and the case study is live at
+[jackphilpott.github.io/work/displacement-corridors.html](https://jackphilpott.github.io/work/displacement-corridors.html).
 
 Where were people displaced from Mali, Burkina Faso, Niger, Nigeria, Chad, Cameroon and Sudan living at
 the end of each year from 2010 to 2025, and how did that compare with displacement inside those
@@ -22,7 +22,7 @@ travelled. Events are context, never causes. Every association is reported as an
 </picture>
 
 *People from Sudan living in each host country at the end of 2025 (UNHCR; World Bank population for the
-circles). The [case study](case_study/) plays the four year-ends from 2022 and scrolls through the rest
+circles). The [case study](https://jackphilpott.github.io/work/displacement-corridors.html) plays the four year-ends from 2022 and scrolls through the rest
 of the story.*
 
 ## What the data says
@@ -128,6 +128,6 @@ position on their status. Nothing here is a forecast.
 - [south-sudan-food-security-early-warning](https://github.com/JackPhilpott/south-sudan-food-security-early-warning):
   the same war seen from the south. The 386,793 South Sudanese who returned from Sudan in 2023 are the wave
   that project's open-data model never saw.
-- [jackphilpott.github.io](https://jackphilpott.github.io): the case study will live there once published.
+- [jackphilpott.github.io](https://jackphilpott.github.io): the [case study](https://jackphilpott.github.io/work/displacement-corridors.html) is published there.
 
 Built with AI-assisted development, reviewed and tested by me.
