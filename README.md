@@ -7,10 +7,11 @@
 
 Where were people displaced from Mali, Burkina Faso, Niger, Nigeria, Chad, Cameroon and Sudan living at
 the end of each year from 2010 to 2025, and how did that compare with displacement inside those
-countries? Six hypotheses were written down before the data came in (a creep south to the coastal
-states, a Lake Chad plateau, the scale of Sudan's war, inside against abroad, floods against conflict)
-and each has a verdict. Everything is open data, downloaded by script and checked against the figures
-the publishers print.
+countries? Six hypotheses were written down before the data came in. Five were tested (a creep south to
+the coastal states, a Lake Chad plateau, the scale of Sudan's war, inside against abroad, floods against
+conflict) and each has a verdict in the repo's findings; the sixth, food security where people arrive,
+was dropped before testing. Everything is open data, downloaded by script and checked against the
+figures the publishers print.
 
 Three rules hold throughout. UNHCR's figures are year-end stocks, "refugees from X living in Y" on
 31 December, never flows or routes: the arcs join country centroids and say nothing about how anyone

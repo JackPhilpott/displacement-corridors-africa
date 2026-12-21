@@ -233,3 +233,13 @@ showed abroad" (158 characters, also in the page's front matter); the January 20
 is dated 25 January 2022, as the story is; the 30 September 2022 coup cites UN News 1129117, since the
 story cited before could not be confirmed, and its text says what that story says; and all 13 links
 that refuse scripts were opened by hand on 21 December (`checks.md`).
+
+**B27. H5 was dropped before testing.** The sixth hypothesis of the plan, food security where people
+arrive, needs IPC or Cadre Harmonisé phase data for the host areas, which the day 1 to 2 brief left out,
+so five hypotheses were tested and have verdicts (`findings_day2.md`) and the README and the page say so
+(21 December 2026). A possible later extension, not a finding.
+
+**B28. Unit-chart count labels wrap under their block.** At 390 px the Sudan row's "new displacements
+inside, conflict" label ran into "+826,799 abroad". The inside count label is now limited to its block's
+width and may wrap, and a narrow frame leaves room for two lines between rows; wide frames are unchanged.
+Checked at 390 and 1280 px, light and dark (21 December 2026).
